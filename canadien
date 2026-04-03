@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Canadiens de Montréal - Classement</title>
+
+<style>
+body {
+    margin:0;
+    background:#0b1c3d;
+    color:white;
+    font-family:Arial;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+h1 {
+    font-size:60px;
+    margin-bottom:20px;
+}
+
+.box {
+    background:#132a5e;
+    padding:30px;
+    border-radius:15px;
+    font-size:30px;
+    text-align:center;
+}
+
+.small {
+    margin-top:20px;
+    font-size:18px;
+    opacity:0.7;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Canadiens de Montréal</h1>
+
+<div class="box" id="data">
+Chargement...
+</div>
+
+<div class="small" id="update"></div>
+
+<script>
+async function loadData() {
+    try {
+        const res = await fetch("https://api-web.nhle.com/v1/standings/now");
+        const data = await res.json();
+
+        // Trouver Montréal
+        const team = data.standings.find(t => t.teamAbbrev.default === "MTL");
+
+        if(!team) {
+            document.getElementById("data").innerHTML = "Données non disponibles";
+            return;
+        }
+
+        document.getElementById("data").innerHTML = `
+        Position: ${team.divisionSequence}<br>
+        Points: ${team.points}<br>
+        Fiche: ${team.wins}-${team.losses}-${team.otLosses}
+        `;
+
+        const now = new Date();
+        document.getElementById("update").innerText =
+        "Mise à jour: " + now.toLocaleString();
+
+    } catch(e) {
+        document.getElementById("data").innerHTML = "Erreur de chargement";
+    }
+}
+
+loadData();
+setInterval(loadData, 60000); // refresh 1 min
+</script>
+
+</body>
+</html>
